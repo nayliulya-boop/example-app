@@ -6,5 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Task extends Model
 {
-    protected $fillable = ['title', 'is_done'];
+    public const CATEGORIES = ['Kerja', 'Peribadi', 'Belajar'];
+
+    protected $fillable = ['title', 'category', 'due_date', 'is_done'];
+
+    protected function casts(): array
+    {
+        return [
+            'is_done' => 'boolean',
+            'due_date' => 'date',
+        ];
+    }
 }

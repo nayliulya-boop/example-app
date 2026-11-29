@@ -4,22 +4,32 @@ namespace App\Http\Controllers;
 
 use App\Models\Task;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TaskController extends Controller
 {
     public function index(Request $request)
     {
-        $tasks = $request->user()->tasks()->latest()->get();
-        return view('tasks.index', compact('tasks'));
+        $current = $request->query('category');
+
+        $tasks = $request->user()->tasks()
+            ->when($current, fn ($q) => $q->where('category', $current))
+            ->orderBy('is_done')
+            ->orderByRaw('due_date IS NULL')
+            ->orderBy('due_date')
+            ->latest()
+            ->get();
+
+        return view('tasks.index', [
+            'tasks' => $tasks,
+            'categories' => Task::CATEGORIES,
+            'current' => $current,
+        ]);
     }
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'title' => 'required|max:255',
-        ]);
-
-        $request->user()->tasks()->create($data);
+        $request->user()->tasks()->create($this->validated($request));
 
         return redirect()->route('tasks.index');
     }
@@ -27,18 +37,17 @@ class TaskController extends Controller
     public function edit(Task $task)
     {
         $this->ownTask($task);
-        return view('tasks.edit', compact('task'));
+
+        return view('tasks.edit', [
+            'task' => $task,
+            'categories' => Task::CATEGORIES,
+        ]);
     }
 
     public function update(Request $request, Task $task)
     {
         $this->ownTask($task);
-
-        $data = $request->validate([
-            'title' => 'required|max:255',
-        ]);
-
-        $task->update($data);
+        $task->update($this->validated($request));
 
         return redirect()->route('tasks.index');
     }
@@ -57,6 +66,15 @@ class TaskController extends Controller
         $task->delete();
 
         return back();
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'title' => 'required|max:255',
+            'category' => ['nullable', Rule::in(Task::CATEGORIES)],
+            'due_date' => 'nullable|date',
+        ]);
     }
 
     private function ownTask(Task $task): void
