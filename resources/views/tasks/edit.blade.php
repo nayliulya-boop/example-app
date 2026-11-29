@@ -1,22 +1,21 @@
-<!DOCTYPE html>
-<html lang="ms">
-<head>
-    <meta charset="UTF-8">
-    <title>Edit Tugasan</title>
-</head>
-<body>
+@extends('layouts.app')
+
+@section('content')
+<div class="card">
     <h1>Edit Tugasan</h1>
 
     <form method="POST" action="{{ route('tasks.update', $task) }}">
         @csrf
         @method('PUT')
         <input type="text" name="title" value="{{ old('title', $task->title) }}">
-        <button type="submit">Simpan</button>
-        <a href="{{ route('tasks.index') }}">Batal</a>
-    </form>
+        @error('title')
+            <p class="error">{{ $message }}</p>
+        @enderror
 
-    @error('title')
-        <p style="color:red">{{ $message }}</p>
-    @enderror
-</body>
-</html>
+        <p>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a href="{{ route('tasks.index') }}" class="btn">Batal</a>
+        </p>
+    </form>
+</div>
+@endsection

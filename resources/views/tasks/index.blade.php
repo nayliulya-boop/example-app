@@ -1,47 +1,43 @@
-<!DOCTYPE html>
-<html lang="ms">
-<head>
-    <meta charset="UTF-8">
-    <title>Senarai Tugasan</title>
-</head>
-<body>
+@extends('layouts.app')
+
+@section('content')
+<div class="card">
     <h1>Senarai Tugasan</h1>
 
-    <form method="POST" action="{{ route('tasks.store') }}">
+    <form method="POST" action="{{ route('tasks.store') }}" class="form-row">
         @csrf
-        <input type="text" name="title" placeholder="Tugasan baru..." value="{{ old('title') }}">
-        <button type="submit">Tambah</button>
+        <input type="text" name="title" placeholder="Tugasan baru..." value="{{ old('title') }}" class="grow">
+        <button type="submit" class="btn btn-primary">Tambah</button>
     </form>
-
     @error('title')
-        <p style="color:red">{{ $message }}</p>
+        <p class="error">{{ $message }}</p>
     @enderror
+</div>
 
-    <ul>
-        @forelse ($tasks as $task)
-            <li>
-                <span style="{{ $task->is_done ? 'text-decoration: line-through; color: gray;' : '' }}">
-                    {{ $task->title }}
-                </span>
+<div class="card">
+    @forelse ($tasks as $task)
+        <div class="task {{ $task->is_done ? 'task-done' : '' }}">
+            <span class="task-title">{{ $task->title }}</span>
 
-                <form method="POST" action="{{ route('tasks.toggle', $task) }}" style="display:inline">
+            <div class="task-actions">
+                <form method="POST" action="{{ route('tasks.toggle', $task) }}">
                     @csrf
                     @method('PATCH')
-                    <button type="submit">{{ $task->is_done ? 'Batal siap' : 'Tanda siap' }}</button>
+                    <button type="submit" class="btn btn-sm">{{ $task->is_done ? 'Batal siap' : 'Tanda siap' }}</button>
                 </form>
 
-                <a href="{{ route('tasks.edit', $task) }}">Edit</a>
+                <a href="{{ route('tasks.edit', $task) }}" class="btn btn-sm">Edit</a>
 
-                <form method="POST" action="{{ route('tasks.destroy', $task) }}" style="display:inline"
+                <form method="POST" action="{{ route('tasks.destroy', $task) }}"
                       onsubmit="return confirm('Padam tugasan ini?')">
                     @csrf
                     @method('DELETE')
-                    <button type="submit">Padam</button>
+                    <button type="submit" class="btn btn-sm btn-danger">Padam</button>
                 </form>
-            </li>
-        @empty
-            <li>Tiada tugasan lagi.</li>
-        @endforelse
-    </ul>
-</body>
-</html>
+            </div>
+        </div>
+    @empty
+        <p class="muted">Tiada tugasan lagi.</p>
+    @endforelse
+</div>
+@endsection
