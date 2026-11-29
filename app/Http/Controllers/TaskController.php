@@ -23,4 +23,34 @@ class TaskController extends Controller
 
         return redirect()->route('tasks.index');
     }
+
+    public function edit(Task $task)
+    {
+        return view('tasks.edit', compact('task'));
+    }
+
+    public function update(Request $request, Task $task)
+    {
+        $data = $request->validate([
+            'title' => 'required|max:255',
+        ]);
+
+        $task->update($data);
+
+        return redirect()->route('tasks.index');
+    }
+
+    public function toggle(Task $task)
+    {
+        $task->update(['is_done' => ! $task->is_done]);
+
+        return back();
+    }
+
+    public function destroy(Task $task)
+    {
+        $task->delete();
+
+        return back();
+    }
 }

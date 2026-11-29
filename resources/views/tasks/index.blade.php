@@ -19,7 +19,26 @@
 
     <ul>
         @forelse ($tasks as $task)
-            <li>{{ $task->title }}</li>
+            <li>
+                <span style="{{ $task->is_done ? 'text-decoration: line-through; color: gray;' : '' }}">
+                    {{ $task->title }}
+                </span>
+
+                <form method="POST" action="{{ route('tasks.toggle', $task) }}" style="display:inline">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit">{{ $task->is_done ? 'Batal siap' : 'Tanda siap' }}</button>
+                </form>
+
+                <a href="{{ route('tasks.edit', $task) }}">Edit</a>
+
+                <form method="POST" action="{{ route('tasks.destroy', $task) }}" style="display:inline"
+                      onsubmit="return confirm('Padam tugasan ini?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit">Padam</button>
+                </form>
+            </li>
         @empty
             <li>Tiada tugasan lagi.</li>
         @endforelse
